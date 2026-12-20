@@ -63,3 +63,37 @@ npm run dev
 ```
 
 Mở `http://localhost:5173`.
+
+## Đẩy mã nguồn lên Git
+
+Kho lưu trữ: `https://github.com/sonlt2006/-TTNT`
+
+```powershell
+# (Chỉ chạy 1 lần nếu chưa trỏ đúng remote)
+git remote set-url origin https://github.com/sonlt2006/-TTNT.git
+# Nếu chưa có remote origin thì dùng:
+# git remote add origin https://github.com/sonlt2006/-TTNT.git
+
+# Kiểm tra các tệp đã thay đổi
+git status
+
+# Thêm tất cả thay đổi
+git add .
+
+# Tạo commit với mô tả
+git commit -m "Cập nhật nội dung"
+
+# Đẩy lên nhánh main trên GitHub
+git push -u origin main
+```
+
+Nếu muốn build lại giao diện trước khi đẩy (để cập nhật `frontend/dist`):
+
+```powershell
+cd frontend
+npm run build
+cd ..
+git add .
+git commit -m "Build và cập nhật giao diện"
+git push origin main
+```

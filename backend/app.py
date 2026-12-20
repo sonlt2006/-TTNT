@@ -20,6 +20,8 @@ GIOI_HAN_T = 20000
 GIOI_HAN_SO_LAN = 50
 GIOI_HAN_KHOI_LUONG = 5e8
 GIOI_HAN_DIEM_BIEU_DO = 1000
+GIOI_HAN_DONG_BIEN = 50
+GIOI_HAN_COT_BIEN = 50
 
 DANH_SACH_THUAT_TOAN = {
     "tso": {
@@ -158,6 +160,10 @@ def chay_toi_uu():
     thong_tin_ham = DANH_SACH_HAM[tham_so["ham_muc_tieu"]]
     thong_tin_tt = DANH_SACH_THUAT_TOAN[tham_so["thuat_toan"]]
 
+    moc_luu = np.unique(
+        np.linspace(1, tham_so["T"], min(tham_so["T"], GIOI_HAN_DONG_BIEN)).astype(int)
+    ).tolist()
+
     bat_dau = time.perf_counter()
     if tham_so["thuat_toan"] == "clonalg":
         bo_giai = ChonLocDongVoTinh(
@@ -173,7 +179,10 @@ def chay_toi_uu():
             d=tham_so["d"],
             hat_giong=tham_so["hat_giong"],
         )
-        X_tot_nhat, f_tot_nhat, duong_hoi_tu, so_danh_gia = bo_giai.toi_uu()
+        X_tot_nhat, f_tot_nhat, duong_hoi_tu, so_danh_gia, bien_thien = bo_giai.toi_uu(
+            moc_luu=moc_luu,
+            gioi_han_bien=GIOI_HAN_COT_BIEN,
+        )
         thoi_gian_ms = (time.perf_counter() - bat_dau) * 1000
 
         if not np.isfinite(f_tot_nhat) or not np.all(np.isfinite(X_tot_nhat)) or not np.all(np.isfinite(duong_hoi_tu)):
@@ -197,12 +206,13 @@ def chay_toi_uu():
                 "vong_lap": (chi_so + 1).tolist(),
                 "gia_tri": duong_hoi_tu[chi_so].tolist(),
             },
+            "bien_thien": bien_thien,
             "so_vong_lap": so_diem,
             "so_danh_gia": int(so_danh_gia),
             "thoi_gian_ms": thoi_gian_ms,
         })
 
-    X_tot_nhat, f_tot_nhat, tso_tb, pso_tb, ga_tb, so_danh_gia = chay_so_sanh_tso(
+    X_tot_nhat, f_tot_nhat, tso_tb, pso_tb, ga_tb, so_danh_gia, bien_thien = chay_so_sanh_tso(
         f=thong_tin_ham["ham"],
         D=tham_so["D"],
         can_duoi=tham_so["can_duoi"],
@@ -213,6 +223,8 @@ def chay_toi_uu():
         z=tham_so["z"],
         so_lan=tham_so["so_lan"],
         hat_giong=tham_so["hat_giong"],
+        moc_luu=moc_luu,
+        gioi_han_bien=GIOI_HAN_COT_BIEN,
     )
     thoi_gian_ms = (time.perf_counter() - bat_dau) * 1000
 
@@ -245,6 +257,7 @@ def chay_toi_uu():
             "pso": pso_tb[chi_so].tolist(),
             "ga": ga_tb[chi_so].tolist(),
         },
+        "bien_thien": bien_thien,
         "so_vong_lap": so_diem,
         "so_danh_gia": int(so_danh_gia),
         "thoi_gian_ms": thoi_gian_ms,

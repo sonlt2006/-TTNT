@@ -51,7 +51,7 @@ class ChonLocDongVoTinh:
         self.d = min(max(0, d), max(0, N - 1))
         self.hat_giong = hat_giong
 
-    def toi_uu(self):
+    def toi_uu(self, moc_luu=None, gioi_han_bien=None):
         bo_sinh = np.random.default_rng(self.hat_giong)
         X = tao_quan_the(self.N, self.D, self.can_duoi, self.can_tren, bo_sinh)
         gia_tri = np.asarray(self.f(X), dtype=float)
@@ -61,6 +61,12 @@ class ChonLocDongVoTinh:
         X_tot_nhat = X[chi_so_dau].copy()
         f_tot_nhat = float(gia_tri[chi_so_dau])
         duong_hoi_tu = np.empty(self.T, dtype=float)
+
+        tap_moc = set(moc_luu) if moc_luu is not None else set()
+        so_cot = self.D if gioi_han_bien is None else min(self.D, gioi_han_bien)
+        lich_su_vong = []
+        lich_su_f = []
+        lich_su_X = []
 
         for t in range(self.T):
             X, gia_tri, X_chon, f_chon = chon_loc_khang_the(X, gia_tri, self.n)
@@ -93,5 +99,16 @@ class ChonLocDongVoTinh:
                 X_tot_nhat = X[chi_so_tot].copy()
 
             duong_hoi_tu[t] = f_tot_nhat
+            vong = t + 1
+            if vong in tap_moc:
+                lich_su_vong.append(vong)
+                lich_su_f.append(f_tot_nhat)
+                lich_su_X.append(X_tot_nhat[:so_cot].tolist())
 
-        return X_tot_nhat, f_tot_nhat, duong_hoi_tu, so_danh_gia
+        bien_thien = {
+            "vong_lap": lich_su_vong,
+            "gia_tri": lich_su_f,
+            "bien": lich_su_X,
+            "tong_so_bien": self.D,
+        }
+        return X_tot_nhat, f_tot_nhat, duong_hoi_tu, so_danh_gia, bien_thien

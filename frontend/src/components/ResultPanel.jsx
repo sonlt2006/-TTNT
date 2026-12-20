@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import BieuDoHoiTu from './ConvergenceChart.jsx'
+import BangBienThienBien from './VariableHistoryTable.jsx'
 import { dinh_dang_so, dinh_dang_thoi_gian } from '../format.js'
 
 export default function KhungKetQua({ ket_qua, dang_chay, loi, thuat_toan, tieu_de }) {
@@ -48,6 +49,11 @@ export default function KhungKetQua({ ket_qua, dang_chay, loi, thuat_toan, tieu_
             />
           </div>
           <TomTatThamSo tham_so={ket_qua.tham_so} />
+          <BangBienThienBien
+            bien_thien={ket_qua.bien_thien}
+            ten_ngan={ket_qua.ten_ngan}
+            so_lan={ket_qua.tham_so?.so_lan}
+          />
         </div>
       )}
 
@@ -84,6 +90,11 @@ export default function KhungKetQua({ ket_qua, dang_chay, loi, thuat_toan, tieu_
             </div>
             <DanhSachNghiem X={ket_qua.X_tot_nhat} />
           </div>
+
+          <BangBienThienBien
+            bien_thien={ket_qua.bien_thien}
+            ten_ngan={ket_qua.ten_ngan}
+          />
         </div>
       )}
     </section>

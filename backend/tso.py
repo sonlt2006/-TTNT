@@ -47,7 +47,7 @@ class ToiUuBayCaNgu:
         self.z = z
         self.hat_giong = hat_giong
 
-    def toi_uu(self):
+    def toi_uu(self, moc_luu=None, gioi_han_bien=None):
         bo_sinh = np.random.default_rng(self.hat_giong)
         X = bo_sinh.random((self.N, self.D)) * (self.can_tren - self.can_duoi) + self.can_duoi
         gia_tri = self.f(X)
@@ -56,6 +56,12 @@ class ToiUuBayCaNgu:
         X_tot_nhat = X[chi_so_tot].copy()
         f_tot_nhat = float(gia_tri[chi_so_tot])
         duong_hoi_tu = np.empty(self.T, dtype=float)
+
+        tap_moc = set(moc_luu) if moc_luu is not None else set()
+        so_cot = self.D if gioi_han_bien is None else min(self.D, gioi_han_bien)
+        lich_su_vong = []
+        lich_su_f = []
+        lich_su_X = []
 
         for t in range(1, self.T + 1):
             thu_tu = np.argsort(gia_tri)
@@ -97,9 +103,19 @@ class ToiUuBayCaNgu:
                 X_tot_nhat = X[chi_so_vong].copy()
 
             duong_hoi_tu[t - 1] = f_tot_nhat
+            if t in tap_moc:
+                lich_su_vong.append(t)
+                lich_su_f.append(f_tot_nhat)
+                lich_su_X.append(X_tot_nhat[:so_cot].tolist())
 
         so_danh_gia = self.N * (self.T + 1)
-        return X_tot_nhat, f_tot_nhat, duong_hoi_tu, so_danh_gia
+        bien_thien = {
+            "vong_lap": lich_su_vong,
+            "gia_tri": lich_su_f,
+            "bien": lich_su_X,
+            "tong_so_bien": self.D,
+        }
+        return X_tot_nhat, f_tot_nhat, duong_hoi_tu, so_danh_gia, bien_thien
 
 
 def chay_pso(f, D, can_duoi, can_tren, N, T, w, c1, c2, hat_giong):
@@ -174,19 +190,23 @@ def chay_ga(f, D, can_duoi, can_tren, N, T, ti_le_lai, ti_le_dot_bien, hat_giong
     return duong_hoi_tu
 
 
-def chay_so_sanh_tso(f, D, can_duoi, can_tren, N, T, a, z, so_lan, hat_giong):
+def chay_so_sanh_tso(f, D, can_duoi, can_tren, N, T, a, z, so_lan, hat_giong, moc_luu=None, gioi_han_bien=None):
     tong_tso = np.zeros(T, dtype=float)
     tong_pso = np.zeros(T, dtype=float)
     tong_ga = np.zeros(T, dtype=float)
 
     X_tot_nhat = None
     f_nho_nhat = np.inf
+    bien_thien_tot_nhat = None
     tong_danh_gia = 0
 
     for lan in range(so_lan):
         moc_hat_giong = None if hat_giong is None else hat_giong + lan
         bo_giai = ToiUuBayCaNgu(f, D, can_duoi, can_tren, N, T, a, z, moc_hat_giong)
-        X_lan, f_lan, duong_tso, danh_gia = bo_giai.toi_uu()
+        X_lan, f_lan, duong_tso, danh_gia, bien_thien_lan = bo_giai.toi_uu(
+            moc_luu=moc_luu,
+            gioi_han_bien=gioi_han_bien,
+        )
         duong_pso = chay_pso(f, D, can_duoi, can_tren, N, T, 0.7, 1.5, 1.5, moc_hat_giong)
         duong_ga = chay_ga(f, D, can_duoi, can_tren, N, T, 0.8, 0.1, moc_hat_giong)
 
@@ -198,9 +218,10 @@ def chay_so_sanh_tso(f, D, can_duoi, can_tren, N, T, a, z, so_lan, hat_giong):
         if f_lan < f_nho_nhat:
             f_nho_nhat = f_lan
             X_tot_nhat = X_lan
+            bien_thien_tot_nhat = bien_thien_lan
 
     tso_tb = tong_tso / so_lan
     pso_tb = tong_pso / so_lan
     ga_tb = tong_ga / so_lan
 
-    return X_tot_nhat, float(tso_tb[-1]), tso_tb, pso_tb, ga_tb, tong_danh_gia
+    return X_tot_nhat, float(tso_tb[-1]), tso_tb, pso_tb, ga_tb, tong_danh_gia, bien_thien_tot_nhat

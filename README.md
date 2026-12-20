@@ -66,13 +66,13 @@ Mở `http://localhost:5173`.
 
 ## Đẩy mã nguồn lên Git
 
-Kho lưu trữ: `https://github.com/sonlt2006/-TTNT`
+Kho lưu trữ: [sonlt1920/TTNT](https://github.com/sonlt1920/TTNT)
 
 ```powershell
 # (Chỉ chạy 1 lần nếu chưa trỏ đúng remote)
-git remote set-url origin https://github.com/sonlt2006/-TTNT.git
+git remote set-url origin https://github.com/sonlt1920/TTNT.git
 # Nếu chưa có remote origin thì dùng:
-# git remote add origin https://github.com/sonlt2006/-TTNT.git
+# git remote add origin https://github.com/sonlt1920/TTNT.git
 
 # Kiểm tra các tệp đã thay đổi
 git status
@@ -87,6 +87,12 @@ git commit -m "Cập nhật nội dung"
 git push -u origin main
 ```
 
+Hoặc đẩy trực tiếp theo link Git:
+
+```powershell
+git push https://github.com/sonlt1920/TTNT.git main
+```
+
 Nếu muốn build lại giao diện trước khi đẩy (để cập nhật `frontend/dist`):
 
 ```powershell
@@ -97,3 +103,9 @@ git add .
 git commit -m "Build và cập nhật giao diện"
 git push origin main
 ```
+
+
+
+git add .
+git commit -m "Cập nhật nội dung"
+git push https://github.com/sonlt2006/-TTNT.git main
